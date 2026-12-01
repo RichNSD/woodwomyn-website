@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 
 # Update the host/sitemap URL once the domain is known.
-Sitemap: https://DOMAIN.com/sitemap.xml
+Sitemap: https://woodwomyn.com/sitemap.xml
