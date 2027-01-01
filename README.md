@@ -40,5 +40,5 @@ There's a marked spot for it in the navigation in `index.html`.
 ## Header photo
 The `header-*` files in `assets/images/` are one photo at several sizes. `.hero-photo` in `css/main.css` controls how much of the screen it takes up.
 
-## Font
-[Vollkorn](https://fonts.google.com/specimen/Vollkorn), used under the SIL Open Font License.
+## Fonts
+[Vollkorn](https://fonts.google.com/specimen/Vollkorn) for the text and [Fleur De Leah](https://fonts.google.com/specimen/Fleur+De+Leah) for Rita's signature, both used under the SIL Open Font License.

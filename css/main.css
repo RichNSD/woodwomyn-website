@@ -14,10 +14,10 @@
   font-display: swap;
 }
 
-/* Chosen by Rita to be the font for ber "signature" */
+/* Chosen by Rita to be the font for her "signature" */
 @font-face {
-  font-family: "Fleur De Leah", cursive;
-  src: url("/assets/fonts/Fleur De Leah.ttf") format("ttf");
+  font-family: "Fleur De Leah";
+  src: url("/assets/fonts/fleur-de-leah.woff2") format("woff2");
   font-weight: 400;
   font-style: normal;
   font-display: swap;
@@ -196,8 +196,11 @@ a {
   letter-spacing: -0.02em;
 }
 
-.story blockquote {
+.story-text {
   max-width: 41rem;
+}
+
+.story blockquote {
   padding-left: clamp(1.25rem, 3vw, 2.25rem);
   border-left: 5px solid var(--accent);
 }
@@ -218,6 +221,15 @@ a {
 .story .closing {
   margin-top: 1.3em;
   font-weight: 700;
+}
+
+.signature {
+  margin-top: 0.15em;
+  padding-right: 0.15em;
+  font-family: "Fleur De Leah", cursive;
+  font-size: clamp(4.5rem, 9vw, 6.5rem);
+  line-height: 1;
+  text-align: right;
 }
 
 @media (min-width: 60rem) {
