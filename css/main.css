@@ -14,6 +14,23 @@
   font-display: swap;
 }
 
+/* Chosen by Rita to be the font for ber "signature" */
+@font-face {
+  font-family: "Fleur De Leah", cursive;
+  src: url("/assets/fonts/Fleur De Leah.ttf") format("ttf");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Miss Fajardose", cursive;
+  src: url("/assets/fonts/Miss Fajardose.ttf") format("ttf");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 /* Colors come from the carvings: pale basswood, the green cap, dark bark.
    Light is the default; dark follows the visitor's device setting. */
 :root {
