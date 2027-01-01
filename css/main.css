@@ -1,62 +1,48 @@
-/* ==========================================================================
-   Theme tokens
-   Light is the default; dark applies via the OS preference, or can be forced
-   with <html data-theme="dark"> / <html data-theme="light">.
-   ========================================================================== */
+@font-face {
+  font-family: "Vollkorn";
+  src: url("/assets/fonts/vollkorn-normal.woff2") format("woff2");
+  font-weight: 400 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Vollkorn";
+  src: url("/assets/fonts/vollkorn-italic.woff2") format("woff2");
+  font-weight: 400 900;
+  font-style: italic;
+  font-display: swap;
+}
+
+/* Colors come from the carvings: pale basswood, the green cap, dark bark.
+   Light is the default; dark follows the visitor's device setting. */
 :root {
   color-scheme: light dark;
 
-  --color-bg:          hsl(220 20% 97%);
-  --color-surface:     hsl(0 0% 100%);
-  --color-text:        hsl(220 20% 15%);
-  --color-text-muted:  hsl(220 10% 40%);
-  --color-border:      hsl(220 15% 88%);
-  --color-accent:      hsl(42 95% 50%);
-  --color-accent-text: hsl(220 20% 10%);
-  --color-accent-hover: hsl(42 95% 44%);
-  --color-stripe-dark: hsl(220 20% 15%);
+  --bg: #f1eee4;
+  --text: #241f1a;
+  --muted: #625a4e;
+  --accent: #0d6249;
+  --bark: #1d1915;
+  --bark-text: #efe9dc;
+  --bark-muted: #b3a996;
 
-  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-
-  --radius: 0.5rem;
-  --gutter: clamp(1rem, 4vw, 2rem);
-  --max-width: 40rem;
+  --font: "Vollkorn", Georgia, "Times New Roman", serif;
+  --gutter: clamp(1.25rem, 5vw, 4rem);
+  --row-height: 330px;
 }
 
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --color-bg:          hsl(220 20% 10%);
-    --color-surface:     hsl(220 18% 14%);
-    --color-text:        hsl(0 0% 85%);
-    --color-text-muted:  hsl(220 10% 62%);
-    --color-border:      hsl(220 15% 22%);
-    --color-accent:      hsl(42 95% 55%);
-    --color-accent-hover: hsl(42 95% 62%);
-    --color-stripe-dark: hsl(220 20% 6%);
+  :root {
+    --bg: #28231d;
+    --text: #efe9dc;
+    --muted: #b3a996;
+    --accent: #5cc5a0;
   }
 }
 
-:root[data-theme="dark"] {
-  color-scheme: dark;
-  --color-bg:          hsl(220 20% 10%);
-  --color-surface:     hsl(220 18% 14%);
-  --color-text:        hsl(0 0% 85%);
-  --color-text-muted:  hsl(220 10% 62%);
-  --color-border:      hsl(220 15% 22%);
-  --color-accent:      hsl(42 95% 55%);
-  --color-accent-hover: hsl(42 95% 62%);
-  --color-stripe-dark: hsl(220 20% 6%);
-}
+/* ---------- Base ---------- */
 
-:root[data-theme="light"] {
-  color-scheme: light;
-}
-
-
-/* ==========================================================================
-   Base / reset
-   ========================================================================== */
 *,
 *::before,
 *::after {
@@ -66,6 +52,11 @@
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+html.viewer-open {
+  overflow: hidden;
 }
 
 body {
@@ -74,12 +65,15 @@ body {
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  background-color: var(--color-bg);
-  color: var(--color-text);
-  font-family: var(--font-sans);
-  font-size: 1rem;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 1.1875rem;
   line-height: 1.6;
-  -webkit-font-smoothing: antialiased;
+}
+
+main {
+  flex: 1;
 }
 
 img,
@@ -88,14 +82,17 @@ svg {
   max-width: 100%;
 }
 
-h1, h2, h3 {
-  margin: 0 0 0.5em;
-  line-height: 1.2;
-  text-wrap: balance;
+h1,
+h2,
+p,
+blockquote {
+  margin: 0;
 }
 
-p {
-  margin: 0 0 1em;
+h1,
+h2 {
+  line-height: 1.1;
+  text-wrap: balance;
 }
 
 a {
@@ -103,184 +100,349 @@ a {
   text-underline-offset: 0.2em;
 }
 
-a:hover {
-  color: var(--color-accent);
-}
-
 :focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 3px solid var(--accent);
   outline-offset: 3px;
-  border-radius: 2px;
 }
 
-
-/* ==========================================================================
-   Header / footer
-   ========================================================================== */
-.site-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 1rem var(--gutter);
-  border-bottom: 1px solid var(--color-border);
+.skip-link {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 0;
+  padding: 0.75rem 1.25rem;
+  background: var(--bg);
+  transform: translateY(-110%);
 }
 
-.brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6rem;
-  font-weight: 700;
-  font-size: 1.125rem;
-  text-decoration: none;
+.skip-link:focus {
+  transform: none;
 }
 
-.brand img {
-  height: 2rem;
-  width: auto;
+/* ---------- Header photo ---------- */
+
+.hero {
+  position: relative;
+  background: #4a3a26;
 }
 
-.site-nav {
-  display: flex;
-  gap: 1.25rem;
-}
-
-.site-nav a {
-  text-decoration: none;
-  color: var(--color-text-muted);
-}
-
-.site-nav a:hover {
-  color: var(--color-text);
-}
-
-.site-footer {
-  padding: 1.5rem var(--gutter);
-  border-top: 1px solid var(--color-border);
-  text-align: center;
-  font-size: 0.875rem;
-  color: var(--color-text-muted);
-}
-
-.site-footer p {
-  margin: 0;
-}
-
-
-/* ==========================================================================
-   Status pages (Under Construction / 404)
-   ========================================================================== */
-.status-page,
-.error-page {
-  flex: 1;
-  display: grid;
-  place-items: center;
-  padding: 3rem var(--gutter);
-  text-align: center;
-}
-
-.status-page .inner,
-.error-page .inner {
+/* Fills the screen, within limits that keep the carved lettering and the whole
+   figure in frame on any shape of screen, from tall phones to ultrawide monitors. */
+.hero-photo {
   width: 100%;
-  max-width: var(--max-width);
+  height: 100vh;
+  height: clamp(47vw, 100svh, 108vw);
+  object-fit: cover;
+  object-position: 43.5% 46%;
 }
 
-.status-page h1,
-.error-page h1 {
-  font-size: clamp(2rem, 6vw, 3rem);
+.hero-nav {
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+  justify-content: flex-end;
+  gap: clamp(1.25rem, 3vw, 2.5rem);
+  padding: 0.75rem var(--gutter) 3rem;
+  background: linear-gradient(rgb(20 14 8 / 0.75), rgb(20 14 8 / 0));
+  color: #fff;
 }
 
-.status-page p,
-.error-page p {
-  color: var(--color-text-muted);
-  font-size: 1.125rem;
-}
-
-.eyebrow {
-  margin-bottom: 0.5rem;
-  font-size: 0.875rem !important;
+.hero-nav a {
+  padding: 0.5rem 0;
   font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--color-accent) !important;
+  text-decoration: none;
 }
 
-.error-code {
-  margin-bottom: 0.25rem;
-  font-family: var(--font-mono);
-  font-size: clamp(4rem, 18vw, 7rem) !important;
+.hero-nav a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+}
+
+.hero-nav a:focus-visible {
+  outline-color: #fff;
+}
+
+/* ---------- Story ---------- */
+
+.story {
+  display: grid;
+  gap: 2rem clamp(2.5rem, 6vw, 6rem);
+  max-width: 76rem;
+  margin: 0 auto;
+  padding: clamp(3.5rem, 9vw, 7.5rem) var(--gutter);
+}
+
+.story h1 {
+  font-size: clamp(3rem, 7vw, 5.5rem);
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+}
+
+.story blockquote {
+  max-width: 41rem;
+  padding-left: clamp(1.25rem, 3vw, 2.25rem);
+  border-left: 5px solid var(--accent);
+}
+
+.story h2 {
+  font-size: clamp(1.75rem, 3.6vw, 2.5rem);
+  font-weight: 400;
+}
+
+.story h2 strong {
+  font-weight: 800;
+}
+
+.story blockquote p {
+  margin-top: 1.4em;
+}
+
+.story .closing {
+  margin-top: 1.3em;
   font-weight: 700;
-  line-height: 1;
-  color: var(--color-accent) !important;
 }
 
-.caution-stripe {
-  height: 0.75rem;
-  max-width: 12rem;
-  margin: 0 auto 2rem;
-  border-radius: 999px;
-  background: repeating-linear-gradient(
-    -45deg,
-    var(--color-accent) 0 0.75rem,
-    var(--color-stripe-dark) 0.75rem 1.5rem
-  );
+@media (min-width: 60rem) {
+  .story {
+    grid-template-columns: auto 1fr;
+  }
+
+  .story h1 {
+    width: min-content;
+  }
 }
 
+/* ---------- Gallery ---------- */
 
-/* ==========================================================================
-   Buttons
-   ========================================================================== */
-.actions,
-.hero-actions {
+.gallery-section {
+  padding: clamp(3rem, 7vw, 5.5rem) clamp(0.5rem, 2vw, 2rem);
+  background: var(--bark);
+  color: var(--bark-text);
+}
+
+.gallery-section h2 {
+  margin-bottom: 1.5rem;
+  padding: 0 0.5rem;
+  font-size: clamp(2.25rem, 5vw, 3.5rem);
+  font-weight: 800;
+}
+
+.gallery-section > * {
+  max-width: 100rem;
+  margin-inline: auto;
+}
+
+/* Justified rows: each tile grows in proportion to its width/height ratio,
+   so every row lines up at an even height and nothing gets cropped. The cap
+   keeps a short last row from ballooning. */
+.gallery {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 0.75rem;
-  margin-top: 2rem;
+  gap: 10px;
 }
 
-.btn {
-  display: inline-block;
-  padding: 0.7rem 1.4rem;
-  border: 1px solid transparent;
-  border-radius: var(--radius);
+.tile {
+  flex: calc(var(--ratio) * 100) 1 calc(var(--ratio) * var(--row-height));
+  max-width: calc(var(--ratio) * var(--row-height) * 1.7);
+  overflow: hidden;
+  background: #2e2821;
+}
+
+.tile img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: var(--ratio);
+  object-fit: cover;
+  transition: transform 0.4s ease;
+}
+
+.tile:hover img {
+  transform: scale(1.03);
+}
+
+.tile:focus-visible {
+  outline-color: #fff;
+}
+
+.gallery-note {
+  padding: 0 0.5rem;
+  color: var(--bark-muted);
+}
+
+/* ---------- Footer ---------- */
+
+.site-footer {
+  padding: 3rem var(--gutter);
+  text-align: center;
+  font-size: 1rem;
+  color: var(--muted);
+}
+
+.site-footer .contact {
+  margin-bottom: 0.75rem;
+  font-size: 1.375rem;
+  color: var(--text);
+}
+
+.site-footer .contact a {
+  color: var(--accent);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* ---------- Viewer ---------- */
+
+.viewer {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: #13100d;
+  color: var(--bark-text);
+}
+
+.viewer[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.viewer :focus-visible {
+  outline-color: #fff;
+}
+
+.viewer-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1rem;
+}
+
+.viewer-close,
+.viewer-nav {
+  border: 1px solid rgb(255 255 255 / 0.35);
+  background: rgb(19 16 13 / 0.6);
+  color: inherit;
   font: inherit;
-  font-weight: 600;
-  text-decoration: none;
   cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
-.btn-primary {
-  background-color: var(--color-accent);
-  color: var(--color-accent-text);
+.viewer-close {
+  min-height: 2.75rem;
+  padding: 0.25rem 1.25rem;
 }
 
-.btn-primary:hover {
-  background-color: var(--color-accent-hover);
-  color: var(--color-accent-text);
+.viewer-close:hover,
+.viewer-nav:hover {
+  background: rgb(80 70 58 / 0.9);
 }
 
-.btn-secondary {
-  background-color: transparent;
-  border-color: var(--color-border);
-  color: var(--color-text);
+.viewer-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 5rem;
 }
 
-.btn-secondary:hover {
-  border-color: var(--color-text-muted);
-  color: var(--color-text);
+.viewer-stage img {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
 }
 
+.viewer-nav {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  display: grid;
+  place-items: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  border-radius: 50%;
+}
 
-/* ==========================================================================
-   Accessibility
-   ========================================================================== */
+.viewer-nav.prev { left: 0.75rem; }
+.viewer-nav.next { right: 0.75rem; }
+
+.viewer-nav svg {
+  width: 1.75rem;
+  height: 1.75rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.viewer-title {
+  min-height: 1rem;
+  padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom));
+  text-align: center;
+}
+
+/* ---------- Not-found page ---------- */
+
+.error-page {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 1.25rem;
+  width: 100%;
+  max-width: 48rem;
+  margin: 0 auto;
+  padding: 4rem var(--gutter);
+}
+
+.error-page h1 {
+  font-size: clamp(2.5rem, 8vw, 4.5rem);
+  font-weight: 800;
+}
+
+.error-page a {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+/* ---------- Phones ---------- */
+
+@media (max-width: 40rem) {
+  :root {
+    --row-height: 165px;
+  }
+
+  body {
+    font-size: 1.125rem;
+  }
+
+  .gallery {
+    gap: 6px;
+  }
+
+  .tile {
+    max-width: none;
+  }
+
+  /* Arrows sit over the photo on small screens; swiping also works */
+  .viewer-stage {
+    padding: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    transition: none !important;
-    animation: none !important;
+  html {
+    scroll-behavior: auto;
+  }
+
+  .tile img {
+    transition: none;
   }
 }
